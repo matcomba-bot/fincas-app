@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Fincas — Campo</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--verde:#3B6D11;--verde-bg:#EAF3DE;--azul:#185FA5;--azul-bg:#E6F1FB;--naranja:#854F0B;--naranja-bg:#FAEEDA;--rojo:#A32D2D;--rojo-bg:#FCEBEB;--borde:#e0e0d8;--texto:#1a1a18;--texto2:#6b6b66;--bg:#f8f7f4;--card:#ffffff;--radius:12px;--radius-sm:8px;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--texto);min-height:100vh;}
+.topbar{background:var(--card);border-bottom:1px solid var(--borde);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;}
+.topbar-title{font-size:16px;font-weight:700;}
+.topbar-sub{font-size:12px;color:var(--texto2);}
+.badge{font-size:11px;padding:3px 10px;border-radius:999px;font-weight:600;}
+.badge-ac{background:var(--verde-bg);color:var(--verde);}
+.badge-ar{background:var(--azul-bg);color:var(--azul);}
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--borde);}
+.tab{flex:1;padding:12px 4px;font-size:13px;font-weight:500;text-align:center;cursor:pointer;color:var(--texto2);border:none;background:none;border-bottom:2px solid transparent;}
+.tab.active{color:var(--texto);border-bottom:2px solid var(--texto);}
+.content{padding:16px;max-width:480px;margin:0 auto;}
+.screen{display:none;}.screen.active{display:block;}
+.sec-lbl{font-size:11px;color:var(--texto2);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:16px 0 8px;}
+label{font-size:13px;color:var(--texto2);display:block;margin-bottom:5px;margin-top:14px;}
+input,select,textarea{width:100%;border:1px solid var(--borde);border-radius:var(--radius-sm);padding:12px 14px;font-size:15px;background:var(--card);color:var(--texto);font-family:inherit;-webkit-appearance:none;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#999;}
+textarea{resize:none;height:80px;}
+.btn{display:block;width:100%;padding:15px;border-radius:var(--radius-sm);font-size:15px;font-weight:700;cursor:pointer;border:1px solid var(--borde);background:var(--card);color:var(--texto);margin-top:16px;text-align:center;}
+.btn-primary{background:var(--texto);color:var(--card);border-color:var(--texto);}
+.btn:active{opacity:.85;}
+.tipo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px;}
+.tipo-opt{border:1px solid var(--borde);border-radius:var(--radius-sm);padding:14px 8px;text-align:center;cursor:pointer;background:var(--card);}
+.tipo-opt.sel{border:2px solid var(--texto);background:var(--bg);}
+.tipo-opt .ico{font-size:24px;margin-bottom:6px;}
+.tipo-opt .lbl{font-size:13px;font-weight:600;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.chip{padding:6px 13px;border-radius:999px;border:1px solid var(--borde);font-size:13px;cursor:pointer;background:var(--card);}
+.chip.sel{background:var(--texto);color:var(--card);border-color:var(--texto);}
+.foto-drop{border:1.5px dashed var(--borde);border-radius:var(--radius-sm);padding:20px;text-align:center;cursor:pointer;color:var(--texto2);font-size:14px;margin-top:6px;background:var(--bg);}
+.foto-wrap{position:relative;margin-top:8px;}
+.foto-img{width:100%;max-height:180px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--borde);display:block;}
+.foto-rm{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:999px;width:28px;height:28px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.li{border-bottom:1px solid var(--borde);padding:12px 0;display:flex;align-items:flex-start;gap:10px;}
+.li:last-child{border-bottom:none;}
+.li-ico{width:38px;height:38px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;}
+.i-c{background:var(--azul-bg);}.i-a{background:var(--verde-bg);}.i-f{background:var(--rojo-bg);}.i-m{background:var(--naranja-bg);}
+.li-body{flex:1;min-width:0;}
+.li-title{font-size:14px;font-weight:600;}
+.li-meta{font-size:12px;color:var(--texto2);margin-top:2px;}
+.li-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;}
+.amount{font-size:14px;font-weight:700;}
+.mbadge{display:inline-block;font-size:10px;padding:3px 9px;border-radius:999px;font-weight:600;}
+.b-ok{background:var(--verde-bg);color:var(--verde);}
+.b-pend{background:var(--naranja-bg);color:var(--naranja);}
+.b-urg{background:var(--rojo-bg);color:var(--rojo);}
+.b-foto{background:var(--azul-bg);color:var(--azul);cursor:pointer;}
+.empty{text-align:center;padding:40px 0;color:var(--texto2);font-size:14px;}
+.login-wrap{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:32px 20px;max-width:400px;margin:0 auto;}
+.finca-opt{border:1px solid var(--borde);border-radius:var(--radius);padding:18px 16px;cursor:pointer;background:var(--card);margin-bottom:12px;display:flex;align-items:center;gap:14px;}
+.finca-opt.selected{border:2px solid var(--texto);}
+.finca-dot{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.dot-ac{background:var(--verde-bg);}.dot-ar{background:var(--azul-bg);}
+.finca-name{font-size:16px;font-weight:700;}
+.finca-sub{font-size:12px;color:var(--texto2);}
+.role-row{display:flex;gap:8px;}
+.role-opt{flex:1;border:1px solid var(--borde);border-radius:var(--radius-sm);padding:14px 8px;text-align:center;cursor:pointer;background:var(--card);}
+.role-opt.selected{border:2px solid var(--texto);}
+.role-opt .rname{font-size:14px;font-weight:700;}
+.role-opt .rsub{font-size:11px;color:var(--texto2);}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--texto);color:var(--card);padding:12px 24px;border-radius:999px;font-size:14px;font-weight:600;z-index:999;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;}
+.status-bar{background:var(--naranja-bg);border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;color:var(--naranja);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.status-bar.ok{background:var(--verde-bg);color:var(--verde);}
+.sbar{height:5px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:4px;}
+.sbar-fill{height:100%;background:var(--azul);border-radius:3px;transition:width .3s;}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- LOGIN -->
+<div id="login-screen" class="login-wrap">
+  <div style="margin-bottom:28px;">
+    <div style="font-size:26px;font-weight:800;margin-bottom:4px;">🌿 Fincas</div>
+    <div style="font-size:14px;color:var(--texto2);">Sistema de campo</div>
+  </div>
+  <div class="sec-lbl">Seleccioná la finca</div>
+  <div class="finca-opt" onclick="selFinca('ACEQUION')" id="fopt-ACEQUION">
+    <div class="finca-dot dot-ac">🫒</div>
+    <div><div class="finca-name">Acequion</div><div class="finca-sub">Sarmiento, San Juan</div></div>
+  </div>
+  <div class="finca-opt" onclick="selFinca('ARIVID')" id="fopt-ARIVID">
+    <div class="finca-dot dot-ar">🍇</div>
+    <div><div class="finca-name">Arivid</div><div class="finca-sub">—</div></div>
+  </div>
+  <div class="sec-lbl" style="margin-top:20px;">Tu nombre</div>
+  <div class="role-row">
+    <div class="role-opt" onclick="selRole('Antonio')" id="ropt-Antonio"><div style="font-size:22px;margin-bottom:4px;">👷</div><div class="rname">Antonio</div></div>
+    <div class="role-opt" onclick="selRole('Marcelo')" id="ropt-Marcelo"><div style="font-size:22px;margin-bottom:4px;">👷</div><div class="rname">Marcelo</div></div>
+    <div class="role-opt" onclick="selRole('Mateo')" id="ropt-Mateo"><div style="font-size:22px;margin-bottom:4px;">👷</div><div class="rname">Mateo</div></div>
+  </div>
+  <button class="btn btn-primary" onclick="entrar()" style="margin-top:24px;">Entrar →</button>
+</div>
+
+<!-- APP -->
+<div id="main-screen" style="display:none;">
+  <div class="topbar">
+    <div><div class="topbar-title" id="topbar-title">—</div><div class="topbar-sub" id="topbar-sub">—</div></div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="badge" id="role-badge">—</span>
+      <button onclick="logout()" style="background:none;border:none;cursor:pointer;font-size:22px;padding:4px;">←</button>
+    </div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="content">
+
+    <div id="screen-cargar" class="screen">
+      <div class="sec-lbl">¿Qué querés registrar?</div>
+      <div class="tipo-grid">
+        <div class="tipo-opt sel" onclick="selTipo('compra')" id="tipo-compra"><div class="ico">🛒</div><div class="lbl">Compra</div></div>
+        <div class="tipo-opt" onclick="selTipo('actividad')" id="tipo-actividad"><div class="ico">🔧</div><div class="lbl">Actividad</div></div>
+        <div class="tipo-opt" onclick="selTipo('combustible')" id="tipo-combustible"><div class="ico">⛽</div><div class="lbl">Combustible</div></div>
+        <div class="tipo-opt" onclick="selTipo('mantenimiento')" id="tipo-mantenimiento"><div class="ico">🔩</div><div class="lbl">Mantenimiento</div></div>
+      </div>
+
+      <div id="form-compra">
+        <label>¿Qué se compró? *</label>
+        <input type="text" id="c-item" placeholder="Ej: Herbicida, manguera, repuesto..." />
+        <label>Proveedor</label>
+        <input type="text" id="c-prov" placeholder="Ej: Agro Sarmiento..." />
+        <label>Monto ($)</label>
+        <input type="number" id="c-monto" placeholder="0" inputmode="numeric" />
+        <label>Cuartel (opcional)</label>
+        <div class="chips" id="c-chips"></div>
+        <label>Foto del comprobante</label>
+        <div class="foto-drop" id="drop-c" onclick="document.getElementById('inp-c').click()">📷 Tocar para sacar foto</div>
+        <input type="file" id="inp-c" accept="image/*" capture="environment" style="display:none;" onchange="prevFoto(this,'c')" />
+        <div class="foto-wrap" id="wrap-c" style="display:none;"><img id="prev-c" class="foto-img" alt="Comprobante" /><button class="foto-rm" onclick="rmFoto('c')">✕</button></div>
+        <div id="size-c" style="font-size:11px;color:var(--texto2);margin-top:4px;"></div>
+        <label>Observaciones</label>
+        <textarea id="c-obs" placeholder="Detalles adicionales..."></textarea>
+      </div>
+
+      <div id="form-actividad" style="display:none;">
+        <label>Actividad *</label>
+        <select id="a-tipo"><option value="">Seleccionar...</option><option>Poda</option><option>Riego</option><option>Fertilización</option><option>Control fitosanitario</option><option>Cosecha</option><option>Limpieza de canales</option><option>Mantenimiento mangueras</option><option>Otra</option></select>
+        <label>Cuartel(es)</label>
+        <div class="chips" id="a-chips"></div>
+        <label>Equipo</label>
+        <select id="a-equipo"><option value="">—</option><option>Equipo A</option><option>Equipo B</option><option>Equipo C</option><option>Todos</option></select>
+        <label>Horas trabajadas</label>
+        <input type="number" id="a-horas" placeholder="0" inputmode="decimal" step="0.5" />
+        <label>Estado</label>
+        <select id="a-estado"><option>En curso</option><option>Terminada</option><option>Pausada</option></select>
+        <label>Observaciones</label>
+        <textarea id="a-obs" placeholder="Novedades, problemas..."></textarea>
+      </div>
+
+      <div id="form-combustible" style="display:none;">
+        <label>Máquina *</label>
+        <select id="f-maq"><option value="">Seleccionar...</option><option>Colossus (cosechadora)</option><option>Tractor</option><option>Bomba Pozo 1</option><option>Bomba Pozo 2</option><option>Bomba Pozo 3</option><option>Camioneta</option><option>Otro</option></select>
+        <label>Litros cargados</label>
+        <input type="number" id="f-litros" placeholder="0" inputmode="decimal" />
+        <label>Proveedor / surtidor</label>
+        <input type="text" id="f-prov" placeholder="Ej: YPF Sarmiento..." />
+        <label>Monto ($)</label>
+        <input type="number" id="f-monto" placeholder="0" inputmode="numeric" />
+        <label>Foto del ticket</label>
+        <div class="foto-drop" id="drop-f" onclick="document.getElementById('inp-f').click()">📷 Tocar para sacar foto</div>
+        <input type="file" id="inp-f" accept="image/*" capture="environment" style="display:none;" onchange="prevFoto(this,'f')" />
+        <div class="foto-wrap" id="wrap-f" style="display:none;"><img id="prev-f" class="foto-img" alt="Ticket" /><button class="foto-rm" onclick="rmFoto('f')">✕</button></div>
+        <label>Observaciones</label>
+        <textarea id="f-obs" placeholder=""></textarea>
+      </div>
+
+      <div id="form-mantenimiento" style="display:none;">
+        <label>¿Qué se hizo / qué hace falta? *</label>
+        <input type="text" id="m-desc" placeholder="Ej: Cambio piloto V2S, manguera rota..." />
+        <label>Sector</label>
+        <select id="m-sec"><option value="">Seleccionar...</option><option>Cabezal Pozo 1</option><option>Cabezal Pozo 2</option><option>Cabezal Pozo 3</option><option>Mangueras laterales</option><option>Válvulas</option><option>Tablero eléctrico</option><option>Otro</option></select>
+        <label>Prioridad</label>
+        <select id="m-prior"><option value="normal">Normal</option><option value="urgente">🚨 Urgente</option><option value="resuelto">✓ Resuelto</option></select>
+        <label>Observaciones</label>
+        <textarea id="m-obs" placeholder=""></textarea>
+      </div>
+
+      <div style="margin-top:16px;">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--texto2);margin-bottom:3px;"><span>Registros guardados localmente</span><span id="s-count">0</span></div>
+      </div>
+      <button class="btn btn-primary" onclick="guardar()" id="btn-guardar">Guardar registro</button>
+      <div id="save-status" style="font-size:13px;text-align:center;margin-top:10px;min-height:20px;color:var(--texto2);"></div>
+    </div>
+
+    <div id="screen-historial" class="screen">
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <select id="fil-tipo" onchange="renderH()" style="flex:1;font-size:13px;"><option value="">Todo</option><option value="compra">🛒 Compras</option><option value="actividad">🔧 Actividades</option><option value="combustible">⛽ Combustible</option><option value="mantenimiento">🔩 Mantenimiento</option></select>
+        <select id="fil-cua" onchange="renderH()" style="flex:1;font-size:13px;"></select>
+      </div>
+      <div id="h-list"></div>
+    </div>
+
+    <div id="screen-visor" class="screen">
+      <button onclick="volverH()" style="background:none;border:none;cursor:pointer;font-size:15px;font-weight:600;color:var(--texto);display:flex;align-items:center;gap:6px;margin-bottom:16px;padding:0;">← Volver</button>
+      <div id="visor-content"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxPSE0wsGhJff75UHP82291M2QfO576ZzANp7FhTt8SAuG1tAqieZbvmQpBOpf6HS8C/exec';
+const FINCAS={ACEQUION:{nombre:'Acequion',lugar:'Sarmiento, San Juan',cuarteles:['C1','C2','C3','C4','C5','C6','C7','C8','C9','C10','C11','C12','C13'],badge:'badge-ac'},ARIVID:{nombre:'Arivid',lugar:'—',cuarteles:['C1','C2','C3','C4','C5','C6','C7','C8','C9','C10'],badge:'badge-ar'}};
+const TICON={compra:'🛒',actividad:'🔧',combustible:'⛽',mantenimiento:'🔩'};
+const TIC={compra:'i-c',actividad:'i-a',combustible:'i-f',mantenimiento:'i-m'};
+let finca=null,role=null,tipo='compra',scC=[],scA=[],fdC=null,fdF=null;
+
+function getKey(){return 'reg_'+finca;}
+async function getLocal(){try{const r=await window.storage.get(getKey());return r?JSON.parse(r.value):[]}catch(e){return[]}}
+async function setLocal(arr){try{await window.storage.set(getKey(),JSON.stringify(arr));document.getElementById('s-count').textContent=arr.length+' registros';}catch(e){}}
+
+function compress(file){return new Promise(res=>{const fr=new FileReader();fr.onload=e=>{const img=new Image();img.onload=()=>{let w=img.width,h=img.height,r=Math.min(1000/w,1000/h,1);w=Math.round(w*r);h=Math.round(h*r);const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);res(cv.toDataURL('image/jpeg',.7));};img.src=e.target.result;};fr.readAsDataURL(file);});}
+
+function prevFoto(inp,k){const file=inp.files[0];if(!file)return;compress(file).then(d=>{if(k==='c'){fdC=d;document.getElementById('prev-c').src=d;document.getElementById('wrap-c').style.display='block';document.getElementById('drop-c').style.display='none';document.getElementById('size-c').textContent='📎 ~'+Math.round(d.length*.75/1024)+' KB';}else{fdF=d;document.getElementById('prev-f').src=d;document.getElementById('wrap-f').style.display='block';document.getElementById('drop-f').style.display='none';}});}
+function rmFoto(k){if(k==='c'){fdC=null;document.getElementById('inp-c').value='';document.getElementById('wrap-c').style.display='none';document.getElementById('drop-c').style.display='block';document.getElementById('size-c').textContent='';}else{fdF=null;document.getElementById('inp-f').value='';document.getElementById('wrap-f').style.display='none';document.getElementById('drop-f').style.display='block';}}
+
+function selFinca(f){finca=f;document.querySelectorAll('[id^=fopt-]').forEach(o=>o.classList.remove('selected'));document.getElementById('fopt-'+f).classList.add('selected');}
+function selRole(r){role=r;document.querySelectorAll('[id^=ropt-]').forEach(o=>o.classList.remove('selected'));document.getElementById('ropt-'+r).classList.add('selected');}
+function logout(){document.getElementById('main-screen').style.display='none';document.getElementById('login-screen').style.display='flex';finca=null;role=null;}
+
+function entrar(){
+  if(!finca){toast('Seleccioná una finca');return;}
+  if(!role){toast('Seleccioná tu nombre');return;}
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('main-screen').style.display='block';
+  const fi=FINCAS[finca];
+  document.getElementById('topbar-title').textContent=fi.nombre;
+  document.getElementById('topbar-sub').textContent=fi.lugar;
+  document.getElementById('role-badge').textContent=role;
+  document.getElementById('role-badge').className='badge '+fi.badge;
+  buildTabs();buildChips();renderH();
+  getLocal().then(d=>{document.getElementById('s-count').textContent=d.length+' registros';});
+}
+
+function buildTabs(){
+  const tabs=document.getElementById('tabs');tabs.innerHTML='';
+  [{id:'cargar',l:'📝 Cargar'},{id:'historial',l:'📋 Historial'}].forEach((t,i)=>{
+    const btn=document.createElement('button');btn.className='tab'+(i===0?' active':'');btn.textContent=t.l;btn.dataset.id=t.id;
+    btn.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');showTab(t.id);};
+    tabs.appendChild(btn);
+  });
+  showTab('cargar');
+}
+function showTab(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));const s=document.getElementById('screen-'+id);if(s)s.classList.add('active');}
+
+function buildChips(){
+  const cuas=FINCAS[finca].cuarteles;
+  ['c-chips','a-chips'].forEach((cid,idx)=>{
+    const cont=document.getElementById(cid);cont.innerHTML='';
+    cuas.forEach(c=>{const ch=document.createElement('span');ch.className='chip';ch.textContent=c;ch.onclick=()=>{ch.classList.toggle('sel');const arr=idx===0?scC:scA;const i=arr.indexOf(c);i>-1?arr.splice(i,1):arr.push(c);};cont.appendChild(ch);});
+  });
+  const fc=document.getElementById('fil-cua');fc.innerHTML='<option value="">Todos</option>';
+  cuas.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;fc.appendChild(o);});
+}
+
+function selTipo(t){tipo=t;document.querySelectorAll('.tipo-opt').forEach(el=>el.classList.remove('sel'));document.getElementById('tipo-'+t).classList.add('sel');['compra','actividad','combustible','mantenimiento'].forEach(f=>document.getElementById('form-'+f).style.display=f===t?'block':'none');}
+
+async function guardar(){
+  const btn=document.getElementById('btn-guardar');
+  const status=document.getElementById('save-status');
+  btn.disabled=true;btn.textContent='Guardando...';
+  const now=new Date();
+  const ds=now.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'2-digit'});
+  const ts=now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+  let r={id:Date.now(),finca,tipo,fecha:ds,hora:ts,usuario:role,timestamp:now.toISOString()};
+  let desc='',ok=true;
+
+  if(tipo==='compra'){
+    desc=document.getElementById('c-item').value.trim();if(!desc){toast('Falta descripción');ok=false;}
+    else{r.desc=desc;r.proveedor=document.getElementById('c-prov').value.trim();r.monto=parseFloat(document.getElementById('c-monto').value)||0;r.cuarteles=scC.join(', ');r.obs=document.getElementById('c-obs').value.trim();if(fdC)r.foto=fdC;['c-item','c-prov','c-monto','c-obs'].forEach(id=>document.getElementById(id).value='');scC=[];document.querySelectorAll('#c-chips .chip').forEach(c=>c.classList.remove('sel'));rmFoto('c');}
+  }else if(tipo==='actividad'){
+    desc=document.getElementById('a-tipo').value;if(!desc){toast('Seleccioná actividad');ok=false;}
+    else{r.desc=desc;r.cuarteles=scA.join(', ');r.equipo=document.getElementById('a-equipo').value;r.horas=parseFloat(document.getElementById('a-horas').value)||0;r.estado=document.getElementById('a-estado').value;r.obs=document.getElementById('a-obs').value.trim();document.getElementById('a-tipo').value='';document.getElementById('a-horas').value='';document.getElementById('a-obs').value='';scA=[];document.querySelectorAll('#a-chips .chip').forEach(c=>c.classList.remove('sel'));}
+  }else if(tipo==='combustible'){
+    desc=document.getElementById('f-maq').value;if(!desc){toast('Seleccioná máquina');ok=false;}
+    else{r.desc=desc;r.litros=parseFloat(document.getElementById('f-litros').value)||0;r.proveedor=document.getElementById('f-prov').value.trim();r.monto=parseFloat(document.getElementById('f-monto').value)||0;r.obs=document.getElementById('f-obs').value.trim();if(fdF)r.foto=fdF;['f-maq','f-litros','f-prov','f-monto'].forEach(id=>document.getElementById(id).value='');rmFoto('f');}
+  }else{
+    desc=document.getElementById('m-desc').value.trim();if(!desc){toast('Falta descripción');ok=false;}
+    else{r.desc=desc;r.sector=document.getElementById('m-sec').value;r.prioridad=document.getElementById('m-prior').value;r.obs=document.getElementById('m-obs').value.trim();document.getElementById('m-desc').value='';document.getElementById('m-obs').value='';}
+  }
+
+  if(!ok){btn.disabled=false;btn.textContent='Guardar registro';return;}
+
+  const data=await getLocal();data.unshift(r);await setLocal(data);
+  toast('✓ Guardado');
+
+  status.textContent='📡 Enviando a Google Sheets...';
+  const payload={...r};delete payload.foto;
+  try{
+    await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(payload),headers:{'Content-Type':'application/json'}});
+    status.textContent='✅ Guardado en Sheets';
+  }catch(e){
+    status.textContent='⚠️ Sin conexión — guardado en el celular';
+  }
+  btn.disabled=false;btn.textContent='Guardar registro';
+  renderH();
+  setTimeout(()=>{status.textContent='';},4000);
+}
+
+async function renderH(){
+  const data=await getLocal();
+  const ft=document.getElementById('fil-tipo')?.value||'';
+  const fc=document.getElementById('fil-cua')?.value||'';
+  const list=document.getElementById('h-list');if(!list)return;
+  const filt=data.filter(r=>{if(ft&&r.tipo!==ft)return false;if(fc&&!r.cuarteles?.includes(fc))return false;return true;});
+  if(!filt.length){list.innerHTML='<div class="empty">📋 Sin registros todavía<br><span style="font-size:12px;">Usá la pestaña Cargar</span></div>';return;}
+  list.innerHTML=filt.slice(0,50).map(r=>{
+    const ic=TIC[r.tipo]||'i-a',ico=TICON[r.tipo]||'📄';
+    let badge='';
+    if(r.prioridad==='urgente')badge='<span class="mbadge b-urg">🚨 urgente</span> ';
+    if(r.estado==='Terminada')badge='<span class="mbadge b-ok">✓ terminada</span> ';
+    if(r.estado==='En curso')badge='<span class="mbadge b-pend">en curso</span> ';
+    const fbadge=r.foto?`<span class="mbadge b-foto" onclick="verFoto(${r.id})">📷 foto</span>`:'';
+    let amt='';if(r.monto)amt=`<div class="amount">$${Number(r.monto).toLocaleString('es-AR')}</div>`;else if(r.litros)amt=`<div class="amount">${r.litros}L</div>`;
+    let meta=r.fecha+' '+r.hora;if(r.cuarteles)meta+=' · '+r.cuarteles;if(r.sector)meta+=' · '+r.sector;
+    return `<div class="li"><div class="li-ico ${ic}">${ico}</div><div class="li-body"><div class="li-title">${badge}${r.desc||r.tipo}</div><div class="li-meta">${meta}</div>${r.obs?`<div class="li-meta" style="font-style:italic;">${r.obs}</div>`:''}</div><div class="li-right">${amt}${fbadge}</div></div>`;
+  }).join('');
+}
+
+function verFoto(id){getLocal().then(data=>{const r=data.find(x=>x.id===id);if(!r||!r.foto)return;document.getElementById('visor-content').innerHTML=`<div style="font-size:15px;font-weight:700;margin-bottom:4px;">${r.desc}</div><div style="font-size:12px;color:var(--texto2);margin-bottom:12px;">${r.fecha} ${r.hora} · ${r.usuario}</div><img src="${r.foto}" style="width:100%;border-radius:var(--radius);border:1px solid var(--borde);" alt="Comprobante" />${r.obs?`<div style="margin-top:10px;font-size:13px;color:var(--texto2);">${r.obs}</div>`:''}`;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-visor').classList.add('active');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));});}
+function volverH(){showTab('historial');document.querySelectorAll('.tab').forEach(t=>{if(t.dataset.id==='historial')t.classList.add('active');});}
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+</script>
+</body>
+</html>
